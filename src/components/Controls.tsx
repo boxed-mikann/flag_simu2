@@ -1,5 +1,10 @@
 import React from 'react';
 
+interface ClothingColors {
+  top: string;
+  bottom: string;
+}
+
 interface Formation {
   rows: number;
   columns: number;
@@ -13,6 +18,8 @@ interface ControlsProps {
   setFormation: React.Dispatch<React.SetStateAction<Formation>>;
   poleRotation: number;
   setPoleRotation: React.Dispatch<React.SetStateAction<number>>;
+  clothingColors: ClothingColors;
+  setClothingColors: React.Dispatch<React.SetStateAction<ClothingColors>>;
 }
 
 const Controls: React.FC<ControlsProps> = ({
@@ -22,6 +29,8 @@ const Controls: React.FC<ControlsProps> = ({
   setFormation,
   poleRotation,
   setPoleRotation,
+  clothingColors,
+  setClothingColors,
 }) => {
   // 角度ボタンのハンドラー関数
   const handleRotationButtonClick = (angle: number) => {
@@ -44,6 +53,28 @@ const Controls: React.FC<ControlsProps> = ({
             onChange={(e) => setWindForce(parseFloat(e.target.value))}
           />
           <div className="value-display">{windForce.toFixed(1)}</div>
+        </div>
+      </div>
+
+      <div className="control-group">
+        <h3>キャラクターの衣装</h3>
+        <div className="color-container">
+          <label htmlFor="topColor">上着の色:</label>
+          <input
+            type="color"
+            id="topColor"
+            value={clothingColors.top}
+            onChange={(e) => setClothingColors({ ...clothingColors, top: e.target.value })}
+          />
+        </div>
+        <div className="color-container">
+          <label htmlFor="bottomColor">ボトムスの色:</label>
+          <input
+            type="color"
+            id="bottomColor"
+            value={clothingColors.bottom}
+            onChange={(e) => setClothingColors({ ...clothingColors, bottom: e.target.value })}
+          />
         </div>
       </div>
 

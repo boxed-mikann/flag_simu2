@@ -2,6 +2,7 @@ import React, { useState, useRef, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import FlagSimulation from './components/FlagSimulation';
+import Character from './components/Character';
 import Controls from './components/Controls';
 import ImageEditor from './components/ImageEditor/ImageEditor';
 import './App.css';
@@ -13,6 +14,10 @@ function App() {
   const [poleRotation, setPoleRotation] = useState(0);
   const [showControls, setShowControls] = useState(true);
   const [showEditor, setShowEditor] = useState(false);
+  const [clothingColors, setClothingColors] = useState({
+    top: '#3366cc',    // デフォルトの上着の色
+    bottom: '#333333'  // デフォルトのボトムスの色
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -44,17 +49,18 @@ function App() {
     setShowEditor(true);
   };
 
-  // 隊列の旗を生成する関数
-  const renderFlags = () => {
+  // 旗と人型キャラクターをレンダリングする関数
+  const renderFlagsAndCharacters = () => {
     if (!flagImage) return null;
 
-    const flags = [];
+    const elements = [];
     for (let row = 0; row < formation.rows; row++) {
       for (let col = 0; col < formation.columns; col++) {
         const xOffset = (col - (formation.columns - 1) / 2) * formation.spacing * 1.5;
         const zOffset = (row - (formation.rows - 1) / 2) * formation.spacing * 1.5;
 
-        flags.push(
+        // 旗を追加
+        elements.push(
           <FlagSimulation
             key={`flag-${row}-${col}`}
             image={flagImage}
@@ -67,9 +73,22 @@ function App() {
             poleRotation={poleRotation}
           />
         );
+
+        // 人型キャラクターを追加（旗の前に配置）
+        elements.push(
+          <Character
+            key={`character-${row}-${col}`}
+            position={{
+              x: xOffset + 0.3, // 旗の右側に配置
+              y: 0,
+              z: zOffset,
+            }}
+            clothingColors={clothingColors}
+          />
+        );
       }
     }
-    return flags;
+    return elements;
   };
 
   // コントロールパネルの表示/非表示を切り替える関数
@@ -135,6 +154,8 @@ function App() {
                 setFormation={setFormation}
                 poleRotation={poleRotation}
                 setPoleRotation={setPoleRotation}
+                clothingColors={clothingColors}
+                setClothingColors={setClothingColors}
               />
             </div>
           )}
@@ -164,7 +185,7 @@ function App() {
                 color="#b0c4de"
               />
               <Suspense fallback={null}>
-                {renderFlags()}
+                {renderFlagsAndCharacters()}
               </Suspense>
               <OrbitControls />
             </Canvas>
