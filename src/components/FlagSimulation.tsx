@@ -5,7 +5,7 @@ import { FlagSimulationProps } from './flag/types';
 import { ClothSimulation } from './flag/ClothSimulation';
 import { Grid } from '@react-three/drei';
 
-const BASE_WIDTH = 1.0; // 基準となる幅
+const BASE_WIDTH = 0.85; // 基準となる幅
 const SEGMENTS_Y = 15; // Y方向（高さ方向）のセグメント数を固定
 
 const FlagSimulation: React.FC<FlagSimulationProps> = ({
@@ -101,12 +101,12 @@ const FlagSimulation: React.FC<FlagSimulationProps> = ({
             {/* 旗竿 */}
             <mesh 
               ref={poleRef} 
-              position={[Math.sin(poleRotation * Math.PI/180)*flagSize.height * 0.6, Math.cos(poleRotation * Math.PI/180)*flagSize.height * 0.6, 0]}
+              position={[Math.sin(poleRotation * Math.PI/180)*flagSize.height * 0.5, Math.cos(poleRotation * Math.PI/180)*flagSize.height * 0.5, 0]}
               rotation={[0, 0, -poleRotation * Math.PI/180]}
               castShadow
               receiveShadow
             >
-              <cylinderGeometry args={[0.02, 0.02, flagSize.height * 2.4, 16]} />
+              <cylinderGeometry args={[0.01, 0.01, flagSize.height * 2, 16]} />
               <meshStandardMaterial 
                 color="#555555" 
                 metalness={0.9} 
@@ -118,7 +118,7 @@ const FlagSimulation: React.FC<FlagSimulationProps> = ({
             {/* 旗 */}
             <mesh 
               ref={flagRef}
-              position={[0, flagSize.height * 1.2, 0]}
+              position={[0, flagSize.height * 1, 0]}
               castShadow 
               receiveShadow
             >

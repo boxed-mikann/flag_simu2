@@ -13,6 +13,11 @@
         "ms-azuretools.vscode-docker"
     ],
     "forwardPorts": [5173],
-    "postCreateCommand": "npm install",
-    "remoteUser": "node"
+    "postCreateCommand": "npm install && npm run dev",
+    "remoteUser": "node",
+    "features": {
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "20"
+        }
+    }
 }

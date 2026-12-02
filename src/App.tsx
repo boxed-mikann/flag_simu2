@@ -79,9 +79,9 @@ function App() {
           <Character
             key={`character-${row}-${col}`}
             position={{
-              x: xOffset + 0.3, // 旗の右側に配置
-              y: 0,
-              z: zOffset,
+              x: xOffset , // 旗の右側に配置
+              y: -0.3,
+              z: zOffset-0.1,
             }}
             clothingColors={clothingColors}
           />

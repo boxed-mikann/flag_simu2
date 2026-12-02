@@ -1,5 +1,7 @@
-import React from 'react';
-import * as THREE from 'three';
+import React, { useRef } from 'react';
+import { useGLTF } from '@react-three/drei';
+import { Group, MeshStandardMaterial } from 'three';
+import { GLTF } from 'three-stdlib';
 
 interface CharacterProps {
   position: { x: number; y: number; z: number };
@@ -9,82 +11,47 @@ interface CharacterProps {
   };
 }
 
+// モデルのマテリアルの型定義
+type GLTFResult = GLTF & {
+  nodes: {
+    Mesh_0: THREE.Mesh;
+    // 他のメッシュがある場合はここに追加
+  };
+  materials: {
+    Material: THREE.Material;
+    // 他のマテリアルがある場合はここに追加
+  };
+};
+
 const Character: React.FC<CharacterProps> = ({ position, clothingColors }) => {
-  // 頭部
-  const headRadius = 0.1;
-  // 胴体
-  const torsoHeight = 0.3;
-  const torsoWidth = 0.15;
-  // 腕
-  const armLength = 0.25;
-  const armWidth = 0.05;
-  // 脚
-  const legLength = 0.3;
-  const legWidth = 0.06;
+  const group = useRef<Group>(null);
+  // モデルのパスは、DevContainer内のパスを指定
+  const { nodes, materials } = useGLTF('/models/character.glb') as GLTFResult;
+
+  // 衣装の色を更新
+  React.useEffect(() => {
+    if (nodes && materials) {
+      // トップスのマテリアルを更新
+      if (nodes.Mesh_0.material instanceof MeshStandardMaterial) {
+        nodes.Mesh_0.material.color.set(clothingColors.top);
+      }
+      // 必要に応じて他のパーツも更新
+    }
+  }, [clothingColors, nodes, materials]);
 
   return (
-    <group position={[position.x, position.y, position.z]}>
-      {/* 頭部 */}
-      <mesh position={[0, torsoHeight + headRadius, 0]}>
-        <sphereGeometry args={[headRadius, 32, 32]} />
-        <meshStandardMaterial
-          color="#ffdbac"
-          roughness={0.5}
-          metalness={0.1}
-        />
-      </mesh>
-
-      {/* 胴体（上半身） */}
-      <mesh position={[0, torsoHeight / 2, 0]}>
-        <boxGeometry args={[torsoWidth, torsoHeight, torsoWidth * 0.6]} />
-        <meshStandardMaterial
-          color={clothingColors.top}
-          roughness={0.7}
-          metalness={0.1}
-        />
-      </mesh>
-
-      {/* 左腕 */}
-      <mesh position={[-torsoWidth / 2 - armWidth / 2, torsoHeight - armLength / 2, 0]}>
-        <boxGeometry args={[armWidth, armLength, armWidth]} />
-        <meshStandardMaterial
-          color={clothingColors.top}
-          roughness={0.7}
-          metalness={0.1}
-        />
-      </mesh>
-
-      {/* 右腕 */}
-      <mesh position={[torsoWidth / 2 + armWidth / 2, torsoHeight - armLength / 2, 0]}>
-        <boxGeometry args={[armWidth, armLength, armWidth]} />
-        <meshStandardMaterial
-          color={clothingColors.top}
-          roughness={0.7}
-          metalness={0.1}
-        />
-      </mesh>
-
-      {/* 左脚 */}
-      <mesh position={[-legWidth, 0, 0]}>
-        <boxGeometry args={[legWidth, legLength, legWidth]} />
-        <meshStandardMaterial
-          color={clothingColors.bottom}
-          roughness={0.7}
-          metalness={0.1}
-        />
-      </mesh>
-
-      {/* 右脚 */}
-      <mesh position={[legWidth, 0, 0]}>
-        <boxGeometry args={[legWidth, legLength, legWidth]} />
-        <meshStandardMaterial
-          color={clothingColors.bottom}
-          roughness={0.7}
-          metalness={0.1}
-        />
-      </mesh>
+    <group ref={group} position={[position.x, position.y, position.z]}>
+      <mesh
+        geometry={nodes.Mesh_0.geometry}
+        material={nodes.Mesh_0.material}
+        scale={[0.5, 0.5, 0.5]} // スケールは適宜調整
+      />
+      {/* 必要に応じて他のメッシュを追加 */}
     </group>
   );
 };
 
 export default Character;
+
+// GLTFモデルのプリロード設定
+useGLTF.preload('/models/character.glb');
